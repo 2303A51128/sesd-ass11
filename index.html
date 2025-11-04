@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Shopping & Expense Tracker</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      margin: 0;
+      background: #f5f5f5;
+      color: #333;
+    }
+    header {
+      background: #007bff;
+      color: white;
+      padding: 15px;
+      text-align: center;
+    }
+    nav {
+      display: flex;
+      justify-content: center;
+      background: #fff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    nav button {
+      background: none;
+      border: none;
+      padding: 15px 25px;
+      cursor: pointer;
+      font-weight: bold;
+      color: #333;
+      transition: all 0.3s;
+    }
+    nav button.active, nav button:hover {
+      background: #007bff;
+      color: white;
+      border-radius: 6px;
+    }
+    .container {
+      width: 90%;
+      max-width: 900px;
+      margin: 20px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    .hidden { display: none; }
+    h2 {
+      color: #007bff;
+      border-bottom: 2px solid #007bff;
+      padding-bottom: 6px;
+    }
+    ul { list-style: none; padding: 0; }
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f0f0f0;
+      margin-bottom: 8px;
+      padding: 10px;
+      border-radius: 8px;
+    }
+    button.small-btn {
+      background: #007bff;
+      border: none;
+      color: white;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    button.small-btn:hover { background: #0056b3; }
+    .summary {
+      text-align: right;
+      font-weight: bold;
+      font-size: 18px;
+      color: #333;
+    }
+    .status {
+      background: #eee;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-weight: bold;
+    }
+    .checkout-btn {
+      background: #28a745;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 15px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .checkout-btn:hover { background: #218838; }
+
+    /* PAYMENT MODAL */
+    #payment-modal {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      visibility: hidden;
+    }
+    #payment-modal.active { visibility: visible; }
+    .payment-box {
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      width: 350px;
+      text-align: left;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+    .payment-box h3 {
+      color: #007bff;
+      margin-top: 0;
+    }
+    .payment-box input, .payment-box select {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    .payment-actions {
+      text-align: right;
+    }
+    .cancel-btn {
+      background: #dc3545;
+      border: none;
+      color: white;
+      border-radius: 6px;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+    .cancel-btn:hover { background: #c82333; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🛒 Smart Shopping & 💰 Expense Tracker</h1>
+  </header>
+
+  <nav>
+    <button class="tab-btn active" data-target="shop">Shop</button>
+    <button class="tab-btn" data-target="wishlist">Wishlist</button>
+    <button class="tab-btn" data-target="cart">Cart</button>
+    <button class="tab-btn" data-target="billing">Billing</button>
+    <button class="tab-btn" data-target="tracking">Track Orders</button>
+    <button class="tab-btn" data-target="expenses">Expense Tracker</button>
+  </nav>
+
+  <div class="container">
+    <!-- SHOP SECTION -->
+    <section id="shop" class="tab-content">
+      <h2>Shop Items</h2>
+      <ul id="item-list"></ul>
+    </section>
+
+    <!-- WISHLIST SECTION -->
+    <section id="wishlist" class="tab-content hidden">
+      <h2>Wishlist</h2>
+      <ul id="wishlist-items"></ul>
+    </section>
+
+    <!-- CART SECTION -->
+    <section id="cart" class="tab-content hidden">
+      <h2>Your Cart</h2>
+      <ul id="cart-items"></ul>
+      <p class="summary">Total: ₹<span id="cart-total">0.00</span></p>
+      <button class="checkout-btn" onclick="openPayment()">💳 Proceed to Payment</button>
+    </section>
+
+    <!-- BILLING SECTION -->
+    <section id="billing" class="tab-content hidden">
+      <h2>Billing / Receipts</h2>
+      <ul id="billing-list"></ul>
+      <p class="summary">Grand Total: ₹<span id="billing-total">0.00</span></p>
+    </section>
+
+    <!-- TRACKING SECTION -->
+    <section id="tracking" class="tab-content hidden">
+      <h2>Track Your Orders</h2>
+      <ul id="tracking-orders"></ul>
+    </section>
+
+    <!-- EXPENSE TRACKER SECTION -->
+    <section id="expenses" class="tab-content hidden">
+      <h2>Expense Tracker</h2>
+      <form id="expense-form">
+        <input type="text" id="desc" placeholder="Description" required />
+        <input type="number" id="amt" placeholder="Amount" required />
+        <input type="date" id="date" required />
+        <button type="submit">Add Expense</button>
+      </form>
+      <ul id="expense-list"></ul>
+      <p class="summary">Monthly Total: ₹<span id="expense-total">0.00</span></p>
+    </section>
+  </div>
+
+  <!-- PAYMENT MODAL -->
+  <div id="payment-modal">
+    <div class="payment-box">
+      <h3>Secure Payment</h3>
+      <p>Total Amount: ₹<span id="payment-total">0.00</span></p>
+      <label>Payment Method</label>
+      <select id="payment-method">
+        <option value="Card">Credit / Debit Card</option>
+        <option value="UPI">UPI</option>
+        <option value="COD">Cash on Delivery</option>
+      </select>
+
+      <div id="card-details">
+        <input type="text" placeholder="Card Number" maxlength="16" />
+        <input type="text" placeholder="Name on Card" />
+        <input type="month" />
+        <input type="password" placeholder="CVV" maxlength="3" />
+      </div>
+
+      <div id="upi-details" class="hidden">
+        <input type="text" placeholder="Enter UPI ID (e.g. name@upi)" />
+      </div>
+
+      <div class="payment-actions">
+        <button class="checkout-btn" onclick="confirmPayment()">Pay Now</button>
+        <button class="cancel-btn" onclick="closePayment()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ITEMS
+    const items = [
+      { id: 1, name: "Wireless Headphones", price: 1500 },
+      { id: 2, name: "Bluetooth Speaker", price: 2200 },
+      { id: 3, name: "Smart Watch", price: 3000 },
+      { id: 4, name: "Phone Stand", price: 500 },
+    ];
+
+    let wishlist = [];
+    let cart = [];
+    let orders = [];
+    let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
+
+    const itemList = document.getElementById("item-list");
+    const wishlistList = document.getElementById("wishlist-items");
+    const cartList = document.getElementById("cart-items");
+    const billingList = document.getElementById("billing-list");
+    const trackingList = document.getElementById("tracking-orders");
+    const expenseList = document.getElementById("expense-list");
+
+    // Navigation Tabs
+    const tabs = document.querySelectorAll(".tab-btn");
+    const contents = document.querySelectorAll(".tab-content");
+    tabs.forEach(tab => {
+      tab.addEventListener("click", () => {
+        tabs.forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        contents.forEach(c => c.classList.add("hidden"));
+        document.getElementById(tab.dataset.target).classList.remove("hidden");
+      });
+    });
+
+    // SHOP
+    function renderShop() {
+      itemList.innerHTML = "";
+      items.forEach(item => {
+        const li = document.createElement("li");
+        li.innerHTML = `${item.name} - ₹${item.price}
+          <div>
+            <button class="small-btn" onclick="addToWishlist(${item.id})">💖</button>
+            <button class="small-btn" onclick="addToCart(${item.id})">🛒</button>
+          </div>`;
+        itemList.appendChild(li);
+      });
+    }
+
+    // WISHLIST
+    function addToWishlist(id) {
+      const item = items.find(i => i.id === id);
+      if (!wishlist.includes(item)) wishlist.push(item);
+      renderWishlist();
+    }
+
+    function renderWishlist() {
+      wishlistList.innerHTML = "";
+      wishlist.forEach((item, idx) => {
+        const li = document.createElement("li");
+        li.innerHTML = `${item.name} - ₹${item.price}
+          <button class="small-btn" onclick="moveToCart(${idx})">Move to Cart</button>`;
+        wishlistList.appendChild(li);
+      });
+    }
+
+    function moveToCart(index) {
+      cart.push(wishlist[index]);
+      wishlist.splice(index, 1);
+      renderWishlist();
+      renderCart();
+    }
+
+    // CART
+    function addToCart(id) {
+      const item = items.find(i => i.id === id);
+      cart.push(item);
+      renderCart();
+    }
+
+    function renderCart() {
+      cartList.innerHTML = "";
+      let total = 0;
+      cart.forEach((item, idx) => {
+        const li = document.createElement("li");
+        li.innerHTML = `${item.name} - ₹${item.price}
+          <button class="small-btn" onclick="removeFromCart(${idx})">❌</button>`;
+        cartList.appendChild(li);
+        total += item.price;
+      });
+      document.getElementById("cart-total").textContent = total.toFixed(2);
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      renderCart();
+    }
+
+    // PAYMENT SYSTEM
+    const modal = document.getElementById("payment-modal");
+    const paymentTotal = document.getElementById("payment-total");
+    const cardDetails = document.getElementById("card-details");
+    const upiDetails = document.getElementById("upi-details");
+    const methodSelect = document.getElementById("payment-method");
+
+    methodSelect.addEventListener("change", () => {
+      cardDetails.classList.add("hidden");
+      upiDetails.classList.add("hidden");
+      if (methodSelect.value === "Card") cardDetails.classList.remove("hidden");
+      else if (methodSelect.value === "UPI") upiDetails.classList.remove("hidden");
+    });
+
+    function openPayment() {
+      if (cart.length === 0) return alert("Your cart is empty!");
+      const total = cart.reduce((sum, i) => sum + i.price, 0);
+      paymentTotal.textContent = total.toFixed(2);
+      modal.classList.add("active");
+    }
+
+    function closePayment() {
+      modal.classList.remove("active");
+    }
+
+    function confirmPayment() {
+      const total = parseFloat(paymentTotal.textContent);
+      const method = methodSelect.value;
+      const orderId = Date.now();
+
+      alert(`Payment of ₹${total} via ${method} successful!\nOrder #${orderId} confirmed.`);
+
+      // Add Billing Entry
+      const li = document.createElement("li");
+      li.textContent = `Order #${orderId} — ₹${total} (${method})`;
+      billingList.appendChild(li);
+      document.getElementById("billing-total").textContent = total.toFixed(2);
+
+      // Add Order Tracking
+      orders.push({ id: orderId, total, status: "Processing" });
+      renderTracking();
+
+      // Record Expense
+      const today = new Date().toISOString().split("T")[0];
+      expenses.push({ desc: `Purchase via ${method}`, amt: total, date: today });
+      localStorage.setItem("expenses", JSON.stringify(expenses));
+      renderExpenses();
+
+      // Reset Cart and Close Modal
+      cart = [];
+      renderCart();
+      closePayment();
+    }
+
+    // TRACKING
+    function renderTracking() {
+      trackingList.innerHTML = "";
+      orders.forEach(order => {
+        const li = document.createElement("li");
+        li.innerHTML = `Order #${order.id} — ₹${order.total} 
+          <span class="status">${order.status}</span>`;
+        trackingList.appendChild(li);
+      });
+    }
+
+    // EXPENSE TRACKER
+    const expenseForm = document.getElementById("expense-form");
+    expenseForm.addEventListener("submit", e => {
+      e.preventDefault();
+      const desc = document.getElementById("desc").value;
+      const amt = parseFloat(document.getElementById("amt").value);
+      const date = document.getElementById("date").value;
+      expenses.push({ desc, amt, date });
+      localStorage.setItem("expenses", JSON.stringify(expenses));
+      renderExpenses();
+      expenseForm.reset();
+    });
+
+    function renderExpenses() {
+      expenseList.innerHTML = "";
+      let total = 0;
+      expenses.forEach((exp, idx) => {
+        const li = document.createElement("li");
+        li.innerHTML = `${exp.desc} — ₹${exp.amt} (${exp.date})
+          <button class="small-btn" onclick="deleteExpense(${idx})">❌</button>`;
+        expenseList.appendChild(li);
+        total += exp.amt;
+      });
+      document.getElementById("expense-total").textContent = total.toFixed(2);
+    }
+
+    function deleteExpense(index) {
+      expenses.splice(index, 1);
+      localStorage.setItem("expenses", JSON.stringify(expenses));
+      renderExpenses();
+    }
+
+    // INITIALIZE
+    renderShop();
+    renderWishlist();
+    renderCart();
+    renderTracking();
+    renderExpenses();
+  </script>
+</body>
+</html>
